@@ -1,0 +1,69 @@
+# predcode
+
+> A brain-inspired sequence learner that learns melodies and text online and shows its predictions and surprise as it goes (Rust → WebAssembly).
+
+**Live demo:** https://striv11.github.io/predcode/ (landing page now; interactive demo planned for day 4)
+
+![CI](https://github.com/Striv11/predcode/actions/workflows/ci.yml/badge.svg)
+
+## Problem
+Most sequence models are trained offline with backpropagation through time. Brains learn online, one observation at a time, using local error signals. This project is a small, inspectable model of that idea. It lets anyone watch what a predictive system expects, when it is surprised, and how that surprise fades as it learns, for musical phrases or text.
+
+## Motivation
+Predictive coding says a system keeps a generative model, predicts its input, and spends effort only on prediction errors. Building it from scratch (no ML framework, no dependencies) makes every step visible: prediction, inference by error minimisation, then local weight updates. Rust compiled to WASM means the whole thing runs in the browser with no server and no data leaving the device.
+
+## Architecture
+```
+ x_{t-1}, h_{t-1}                 observe x_t
+      │                                │
+      ▼                                ▼
+ prior ĥ = tanh(A h + B x) ──► p = softmax(C ĥ) ──► error e = x_t − p
+      │                                                 │
+      └──────── inference: relax h to minimise ◄────────┘
+                F = ½‖h−ĥ‖² + CE(x_t, softmax(C h))
+                          │
+                          ▼
+         local updates: ΔC ∝ e·hᵀ, ΔA,ΔB ∝ (h−ĥ)⊙tanh'
+```
+- `src/rng.rs`: deterministic xorshift PRNG (reproducible in native and WASM).
+- `src/model.rs`: the predictive-coding model (`observe`, `predict`, `reset_state`).
+- `src/lib.rs`: `run_pass` helper and statistics.
+- `src/bin/predcode.rs`: CLI demo.
+- `web/`: static site deployed to GitHub Pages.
+
+Invariants: `predict()` always returns a probability distribution; the same seed gives identical runs; learning uses only local quantities (no backprop through time).
+
+## Setup
+Prerequisites: Rust stable (with `rustfmt` and `clippy`).
+```
+bash check.sh        # format check, clippy, tests
+cargo run --release  # CLI demo
+```
+
+## Demo
+CLI (works today):
+```
+echo | cargo run -q --release
+symbols=840 alphabet=9 (uniform = 3.17 bits)
+pass  1: 0.892 bits/symbol, accuracy 72.3%
+...
+pass  8: 0.018 bits/symbol, accuracy 99.8%
+```
+Pipe any text on stdin and pass a pass count as the first argument. The browser demo (piano roll, probability bars, surprise sparkline) is **planned**; see [PLAN.md](PLAN.md).
+
+## Design decisions & trade-offs
+- Dependency-free core: slower than BLAS, but tiny, auditable and trivially WASM-compatible.
+- Raw `extern "C"` exports planned instead of wasm-bindgen to keep the build toolchain minimal.
+- Fixed-step gradient inference instead of exact solves: cheap and biologically plausible, at the cost of some accuracy.
+- Day-1 model has a single level; hierarchy comes on day 2.
+
+## Roadmap
+- [x] One-level model, tests, CLI
+- [ ] Two-level hierarchy
+- [ ] WASM bindings and Node parity test
+- [ ] Web UI: melody mode, text mode, internals heatmaps
+- [ ] Playwright e2e and performance budget
+- [ ] Release v0.1.0
+
+## License
+MIT. See [LICENSE](LICENSE).

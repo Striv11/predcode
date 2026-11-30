@@ -1,0 +1,18 @@
+# Plan
+
+Seven-day arc. Every milestone has acceptance criteria that can be checked by a test or a command.
+
+| Day | Milestone | Acceptance criteria | Status |
+|-----|-----------|---------------------|--------|
+| 1 | Rust core: one-level predictive-coding model | `cargo test` shows the model cuts surprisal by >75% and reaches >95% accuracy on a repeating 4-symbol cycle; seeded runs are bit-reproducible; `predict()` is a valid distribution; CLI prints falling bits/symbol; `bash check.sh` passes | [x] |
+| 2 | Hierarchy: two stacked levels with top-down predictions | A 2-level model beats the 1-level model (lower bits/symbol, same parameter budget) on a period-8 sequence needing 3 symbols of memory; per-level error exposed via API; test asserts this | [ ] |
+| 3 | WASM bindings (raw `extern "C"`, no wasm-bindgen) | `cargo build --target wasm32-unknown-unknown --release` succeeds in CI; a Node test loads the .wasm and reproduces native surprisal within 1e-4 on a fixed sequence | [ ] |
+| 4 | Web UI v1: melody mode | Static page: piano-roll input, play with WebAudio, live predicted-next-note probability bars, surprise sparkline; works at 375px width; empty state explains what to do | [ ] |
+| 5 | Text mode and visualization of internals | Paste text, watch bits/symbol fall; hidden-state and error heatmaps per level; light/dark theme; keyboard shortcuts (space play/pause, r reset, m mode); loading/error states | [ ] |
+| 6 | Tests and performance | Playwright e2e for core flows (load, train melody, switch mode, reset); benchmark: >= 20k symbols/s at hidden=32 in WASM, enforced by a budget test; lighthouse-style size budget (<200 KB wasm+js) | [ ] |
+| 7 | Polish and release | README screenshots, landing section, live Pages link verified, shareable URL state, roadmap updated, v0.1.0 tag | [ ] |
+
+## Stretch
+- Save/load trained weights as a file.
+- Compare against a baseline n-gram model in the UI.
+- Precision-weighted errors (attention-like gain).

@@ -1,0 +1,1 @@
+{"name": "predcode", "description": "Brain-inspired predictive-coding sequence learner in Rust/WASM that learns melodies and text online.", "language": "Rust", "arc_days": 7, "pages": true}
