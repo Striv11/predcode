@@ -1,7 +1,9 @@
 //! predcode: an online predictive-coding sequence learner.
+pub mod hier;
 pub mod model;
 pub mod rng;
 
+pub use hier::{run_hier_pass, HierConfig, HierModel, HierStats, HierStep};
 pub use model::{Config, Model, Step};
 
 /// Aggregate statistics over a pass of a sequence.

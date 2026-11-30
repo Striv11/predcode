@@ -27,6 +27,7 @@ Predictive coding says a system keeps a generative model, predicts its input, an
 ```
 - `src/rng.rs`: deterministic xorshift PRNG (reproducible in native and WASM).
 - `src/model.rs`: the predictive-coding model (`observe`, `predict`, `reset_state`).
+- `src/hier.rs`: two-level model with top-down predictions and per-level errors.
 - `src/lib.rs`: `run_pass` helper and statistics.
 - `src/bin/predcode.rs`: CLI demo.
 - `web/`: static site deployed to GitHub Pages.
@@ -55,11 +56,11 @@ Pipe any text on stdin and pass a pass count as the first argument. The browser 
 - Dependency-free core: slower than BLAS, but tiny, auditable and trivially WASM-compatible.
 - Raw `extern "C"` exports planned instead of wasm-bindgen to keep the build toolchain minimal.
 - Fixed-step gradient inference instead of exact solves: cheap and biologically plausible, at the cost of some accuracy.
-- Day-1 model has a single level; hierarchy comes on day 2.
+- Two-level model (`src/hier.rs`) is in; on the period-8 task it does not yet beat the one-level model at equal parameters (`cargo run --release --example compare`).
 
 ## Roadmap
 - [x] One-level model, tests, CLI
-- [ ] Two-level hierarchy
+- [~] Two-level hierarchy (implemented; not yet better than one level)
 - [ ] WASM bindings and Node parity test
 - [ ] Web UI: melody mode, text mode, internals heatmaps
 - [ ] Playwright e2e and performance budget
