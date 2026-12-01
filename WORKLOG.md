@@ -22,3 +22,12 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - `check.sh` now builds the wasm32 target and runs the Node test; it is mandatory when `CI` is set and skipped with a message locally if the toolchain is missing.
 - Only the one-level model is exported; the hierarchy is not in WASM yet.
 - Next: Day 4 web UI, melody mode (piano roll, WebAudio, probability bars, surprise sparkline) on top of these exports.
+
+## 2026-12-02 (Day 4)
+- Built melody mode: `web/predcode.mjs` (WASM wrapper, presets), `web/app.js` + `web/index.html` (16-step piano roll, WebAudio tones, predicted-next-note bars with the actual note highlighted, surprise sparkline, per-pass bits/note, empty and load-error states, space/r shortcuts, light/dark).
+- `web/test/melody.mjs` (run by `check.sh`): on the real WASM, bits/note falls 2.90 -> 0.50 over 30 passes of the arpeggio preset and top-1 accuracy is 13/16 after training.
+- The Pages workflow now builds the wasm and copies it into `web/`; `web/predcode.wasm` is git-ignored.
+- Checked the page loads without error and fits 375px using headless Chromium screenshots. Not yet verified: audio, interactive clicking (no browser e2e until day 6), tap-target size of the roll cells (~16px at 375px, probably too small).
+- Day 2's hierarchy criterion is still unmet and untouched today; the hierarchy is not exposed in WASM.
+- Learned: the local environment had CI=true but no wasm32 target, so `check.sh` failed until I installed it; the gate does what it says.
+- Next: Day 5 text mode, hidden-state/error heatmaps (needs a state-export FFI function), theme toggle, loading state.

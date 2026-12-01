@@ -2,7 +2,7 @@
 
 > A brain-inspired sequence learner that learns melodies and text online and shows its predictions and surprise as it goes (Rust → WebAssembly).
 
-**Live demo:** https://striv11.github.io/predcode/ (landing page now; interactive demo planned for day 4)
+**Live demo:** https://striv11.github.io/predcode/ (melody mode live)
 
 ![CI](https://github.com/Striv11/predcode/actions/workflows/ci.yml/badge.svg)
 
@@ -31,7 +31,7 @@ Predictive coding says a system keeps a generative model, predicts its input, an
 - `src/ffi.rs`: raw `extern "C"` exports (`pc_new`, `pc_observe`, `pc_predict`, `pc_reset`, `pc_free`); errors return sentinel values, never panic.
 - `src/lib.rs`: `run_pass` helper and statistics.
 - `src/bin/predcode.rs`: CLI demo.
-- `web/`: static site deployed to GitHub Pages.
+- `web/`: static site deployed to GitHub Pages. `predcode.mjs` wraps the WASM exports, `app.js` is the melody-mode UI (piano roll, WebAudio, probability bars, surprise sparkline). The Pages workflow builds `predcode.wasm` into `web/`; for local use run `cp target/wasm32-unknown-unknown/release/predcode.wasm web/ && python3 -m http.server -d web`.
 
 Invariants: `predict()` always returns a probability distribution; the same seed gives identical runs; learning uses only local quantities (no backprop through time).
 
@@ -44,6 +44,7 @@ cargo run --release  # CLI demo
 rustup target add wasm32-unknown-unknown
 cargo build --target wasm32-unknown-unknown --release --lib
 node web/test/parity.mjs   # WASM vs native surprisal, tolerance 1e-4
+node web/test/melody.mjs   # browser wrapper: surprise falls on a looped melody
 ```
 
 ## Demo
@@ -55,7 +56,7 @@ pass  1: 0.892 bits/symbol, accuracy 72.3%
 ...
 pass  8: 0.018 bits/symbol, accuracy 99.8%
 ```
-Pipe any text on stdin and pass a pass count as the first argument. The browser demo (piano roll, probability bars, surprise sparkline) is **planned**; see [PLAN.md](PLAN.md).
+Pipe any text on stdin and pass a pass count as the first argument. Browser melody mode: write 16 notes on the piano roll, press Play (or space), and watch the predicted-next-note bars and surprise sparkline as the model learns the loop. Text mode and internals heatmaps are planned; see [PLAN.md](PLAN.md).
 
 ## Design decisions & trade-offs
 - Dependency-free core: slower than BLAS, but tiny, auditable and trivially WASM-compatible.
@@ -67,7 +68,7 @@ Pipe any text on stdin and pass a pass count as the first argument. The browser 
 - [x] One-level model, tests, CLI
 - [~] Two-level hierarchy (implemented; not yet better than one level)
 - [x] WASM bindings and Node parity test
-- [ ] Web UI: melody mode, text mode, internals heatmaps
+- [~] Web UI: melody mode done; text mode, internals heatmaps pending
 - [ ] Playwright e2e and performance budget
 - [ ] Release v0.1.0
 

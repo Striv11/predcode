@@ -5,19 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>predcode: a sequence learner you can watch predict</title>
 <style>
-:root{color-scheme:light dark;--bg:#fafafa;--fg:#1b1b1f;--accent:#5b4bdb}
-@media(prefers-color-scheme:dark){:root{--bg:#141418;--fg:#ececf1;--accent:#9d93ff}}
-body{margin:0;font:16px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--fg);display:grid;place-items:center;min-height:100vh}
-main{max-width:34rem;padding:2rem}
-h1{font-size:2rem;margin:0 0 .5rem}
+:root{color-scheme:light dark;--bg:#fafafa;--fg:#1b1b1f;--mut:#6b6b76;--card:#fff;--line:#d8d8e0;--accent:#5b4bdb;--hot:#e0457b}
+@media(prefers-color-scheme:dark){:root{--bg:#141418;--fg:#ececf1;--mut:#9a9aa8;--card:#1d1d24;--line:#33333d;--accent:#9d93ff;--hot:#ff7aa5}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:46rem;margin:0 auto;padding:1rem}
+h1{font-size:1.6rem;margin:.5rem 0 .25rem}
+h2{font-size:1rem;margin:1.25rem 0 .4rem}
+p{margin:.25rem 0}.mut{color:var(--mut);font-size:.9rem}
 a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.75rem}
+#roll{display:grid;grid-template-columns:2rem repeat(16,1fr);gap:2px}
+#roll .lab{font-size:.7rem;color:var(--mut);align-self:center}
+#roll button{aspect-ratio:1;min-width:0;padding:0;border:1px solid var(--line);border-radius:3px;background:transparent;cursor:pointer}
+#roll button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+#roll button.now{outline:2px solid var(--hot)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0;align-items:center}
+.row button,.row select{font:inherit;padding:.4rem .8rem;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:2.5rem}
+.row button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+#bars{display:grid;grid-template-columns:2rem 1fr 3rem;gap:3px 6px;align-items:center;font-size:.8rem}
+#bars .track{height:.8rem;background:var(--line);border-radius:3px;overflow:hidden}
+#bars .fill{height:100%;background:var(--accent);width:0}
+#bars .fill.actual{background:var(--hot)}
+canvas{width:100%;height:90px;display:block}
+#empty,#err{padding:.5rem .75rem;border-radius:6px}
+#empty{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#err{background:color-mix(in srgb,var(--hot) 20%,transparent)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>predcode</h1>
-<p>A brain-inspired model that learns melodies and text patterns online, one symbol at a time, and shows its predictions and surprise as it learns.</p>
-<p><strong>Interactive demo: coming in the next few days.</strong> The Rust learning core is done; the WebAssembly build and UI are in progress. See the <a href="https://github.com/Striv11/predcode">repository</a>.</p>
+<p class="mut">A tiny predictive-coding network (Rust → WebAssembly) learns your melody online. It predicts each note before hearing it; the less it expected a note, the more surprised it is.</p>
+<div id="err" role="alert" hidden></div>
+<div id="empty">Click squares to write a 16-step melody (one note per step), or pick a preset. Then press <b>Play</b>: the loop repeats and you can watch the surprise fall as it learns.</div>
+
+<h2>Melody</h2>
+<div class="card"><div id="roll" role="group" aria-label="Piano roll"></div></div>
+<div class="row">
+  <button id="play" class="primary" disabled>Play</button>
+  <button id="reset">Reset model</button>
+  <label>Preset <select id="preset"><option value="">Custom</option></select></label>
+  <label>Tempo <select id="tempo"><option value="400">Slow</option><option value="250" selected>Medium</option><option value="120">Fast</option></select></label>
+</div>
+
+<h2>Expected next note <span class="mut" id="stepinfo"></span></h2>
+<div class="card"><div id="bars"></div><p class="mut">Bars: what the model predicted before the note sounded. Pink = the note that actually came.</p></div>
+
+<h2>Surprise (bits per note)</h2>
+<div class="card"><canvas id="spark" role="img" aria-label="Surprise per note over time"></canvas>
+<p class="mut" id="stats">Pass 0</p></div>
+<p class="mut" style="margin-top:1rem">Everything runs in your browser; no data leaves it. <a href="https://github.com/Striv11/predcode">Source</a>.</p>
 </main>
+<script type="module" src="app.js"></script>
 </body>
 </html>
