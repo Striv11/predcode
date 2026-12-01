@@ -24,7 +24,7 @@ jobs:
       - run: |
           cargo build --target wasm32-unknown-unknown --release --lib
           cp target/wasm32-unknown-unknown/release/predcode.wasm web/predcode.wasm
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
