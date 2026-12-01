@@ -1,4 +1,5 @@
 //! predcode: an online predictive-coding sequence learner.
+pub mod ffi;
 pub mod hier;
 pub mod model;
 pub mod rng;

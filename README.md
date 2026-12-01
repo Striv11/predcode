@@ -28,6 +28,7 @@ Predictive coding says a system keeps a generative model, predicts its input, an
 - `src/rng.rs`: deterministic xorshift PRNG (reproducible in native and WASM).
 - `src/model.rs`: the predictive-coding model (`observe`, `predict`, `reset_state`).
 - `src/hier.rs`: two-level model with top-down predictions and per-level errors.
+- `src/ffi.rs`: raw `extern "C"` exports (`pc_new`, `pc_observe`, `pc_predict`, `pc_reset`, `pc_free`); errors return sentinel values, never panic.
 - `src/lib.rs`: `run_pass` helper and statistics.
 - `src/bin/predcode.rs`: CLI demo.
 - `web/`: static site deployed to GitHub Pages.
@@ -39,6 +40,10 @@ Prerequisites: Rust stable (with `rustfmt` and `clippy`).
 ```
 bash check.sh        # format check, clippy, tests
 cargo run --release  # CLI demo
+
+rustup target add wasm32-unknown-unknown
+cargo build --target wasm32-unknown-unknown --release --lib
+node web/test/parity.mjs   # WASM vs native surprisal, tolerance 1e-4
 ```
 
 ## Demo
@@ -54,14 +59,14 @@ Pipe any text on stdin and pass a pass count as the first argument. The browser 
 
 ## Design decisions & trade-offs
 - Dependency-free core: slower than BLAS, but tiny, auditable and trivially WASM-compatible.
-- Raw `extern "C"` exports planned instead of wasm-bindgen to keep the build toolchain minimal.
+- Raw `extern "C"` exports instead of wasm-bindgen to keep the build toolchain minimal.
 - Fixed-step gradient inference instead of exact solves: cheap and biologically plausible, at the cost of some accuracy.
 - Two-level model (`src/hier.rs`) is in; on the period-8 task it does not yet beat the one-level model at equal parameters (`cargo run --release --example compare`).
 
 ## Roadmap
 - [x] One-level model, tests, CLI
 - [~] Two-level hierarchy (implemented; not yet better than one level)
-- [ ] WASM bindings and Node parity test
+- [x] WASM bindings and Node parity test
 - [ ] Web UI: melody mode, text mode, internals heatmaps
 - [ ] Playwright e2e and performance budget
 - [ ] Release v0.1.0

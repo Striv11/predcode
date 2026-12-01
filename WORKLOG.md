@@ -14,3 +14,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - **The Day 2 acceptance criterion is NOT met.** On the period-8 de Bruijn sequence (3 symbols of memory) the one-level model still wins at equal parameter count (about 0.03–0.08 bits vs 0.2–1.3 bits for the hierarchy, 5 seeds). I tried a leaky level 2 (worse), slower/faster learning rates and more inference steps (little change), and symbol input into level 2 (clear gain, still short). I did not weaken the claim: the test asserts only that the hierarchy learns the task well below chance (<0.5 bits vs 1.0).
 - Learned: stacking a second recurrent layer under purely local learning makes training slower and seed-sensitive; the extra level is not free memory.
 - Next: make the hierarchy actually earn its keep (ideas: error-weighted/precision-scaled level 2, slower level-2 learning rate, a task with true multi-timescale structure) before moving to WASM; if it still loses, revisit the criterion in PLAN.md.
+
+## 2026-12-01 (Day 3)
+- Day 2's hierarchy criterion is still unmet (rerun of `examples/compare`: flat 0.034–0.080 bits vs hier 0.198–1.286). I did not retune it today; WASM was independent of it and the next milestone. It stays `[~]` and needs a decision: a task with real multi-timescale structure, or relaxing the criterion.
+- Added `src/ffi.rs`: raw `extern "C"` API (`pc_new/observe/predict/reset/free`, f32 buffer alloc/free). Invalid arguments return null/-1/0 rather than panicking, since a panic would trap the WASM instance.
+- `examples/golden.rs` prints native surprisals for a fixed sequence; `web/test/parity.mjs` loads the release `.wasm` and compares: max diff 5.7e-7 (budget 1e-4). `tests/ffi.rs` covers the FFI natively, including bad input.
+- `check.sh` now builds the wasm32 target and runs the Node test; it is mandatory when `CI` is set and skipped with a message locally if the toolchain is missing.
+- Only the one-level model is exported; the hierarchy is not in WASM yet.
+- Next: Day 4 web UI, melody mode (piano roll, WebAudio, probability bars, surprise sparkline) on top of these exports.
