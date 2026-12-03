@@ -31,3 +31,12 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Day 2's hierarchy criterion is still unmet and untouched today; the hierarchy is not exposed in WASM.
 - Learned: the local environment had CI=true but no wasm32 target, so `check.sh` failed until I installed it; the gate does what it says.
 - Next: Day 5 text mode, hidden-state/error heatmaps (needs a state-export FFI function), theme toggle, loading state.
+
+## 2026-12-03 (Day 5)
+- Fixed first: nothing was broken, but the local toolchain lacked the wasm32 target so `check.sh` failed under `CI=true`; installed it and the full gate passes.
+- Added `Model::state()` / `state_errors()` (per-unit ε from the latest observation, cleared on reset) and the FFI export `pc_internals(m, which, out)`; `tests/ffi.rs` covers values, reset and bad arguments. `Predictor.internals()` wraps it.
+- Text mode: `encodeText` (a-z, collapsed whitespace, accents stripped, one shared symbol for everything else) and `web/test/text.mjs` (run by `check.sh`): on real WASM, bits/char falls 4.60 -> 0.16 over 40 passes of a repeated sentence.
+- UI: mode switch (button or `m`), textarea with a moving highlight, 28-character probability bars, hidden-state and error heatmaps, light/dark toggle (overrides the OS preference), updated empty states.
+- Verified with a throwaway scripted headless-Chromium run (switch with `m`, play, toggle theme, screenshot): no errors, bits/char fell from 4.8 guess level to 1.38 by pass 5. Not verified: audio, touch targets, heatmaps at 375px. No automated browser test yet.
+- Limits: heatmaps are one level only because the hierarchy is still not exported to WASM; Day 2's "hierarchy beats one level" criterion remains unmet and untouched.
+- Next: Day 6: Playwright e2e for load/train/switch/reset, a throughput benchmark budget (>= 20k symbols/s at hidden=32), a size budget test; consider larger roll tap targets.

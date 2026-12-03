@@ -28,7 +28,7 @@ Predictive coding says a system keeps a generative model, predicts its input, an
 - `src/rng.rs`: deterministic xorshift PRNG (reproducible in native and WASM).
 - `src/model.rs`: the predictive-coding model (`observe`, `predict`, `reset_state`).
 - `src/hier.rs`: two-level model with top-down predictions and per-level errors.
-- `src/ffi.rs`: raw `extern "C"` exports (`pc_new`, `pc_observe`, `pc_predict`, `pc_reset`, `pc_free`); errors return sentinel values, never panic.
+- `src/ffi.rs`: raw `extern "C"` exports (`pc_new`, `pc_observe`, `pc_predict`, `pc_reset`, `pc_internals`, `pc_free`); errors return sentinel values, never panic.
 - `src/lib.rs`: `run_pass` helper and statistics.
 - `src/bin/predcode.rs`: CLI demo.
 - `web/`: static site deployed to GitHub Pages. `predcode.mjs` wraps the WASM exports, `app.js` is the melody-mode UI (piano roll, WebAudio, probability bars, surprise sparkline). The Pages workflow builds `predcode.wasm` into `web/`; for local use run `cp target/wasm32-unknown-unknown/release/predcode.wasm web/ && python3 -m http.server -d web`.
@@ -45,6 +45,7 @@ rustup target add wasm32-unknown-unknown
 cargo build --target wasm32-unknown-unknown --release --lib
 node web/test/parity.mjs   # WASM vs native surprisal, tolerance 1e-4
 node web/test/melody.mjs   # browser wrapper: surprise falls on a looped melody
+node web/test/text.mjs     # text codec, internals export, bits/char falls on repeated text
 ```
 
 ## Demo
@@ -56,7 +57,7 @@ pass  1: 0.892 bits/symbol, accuracy 72.3%
 ...
 pass  8: 0.018 bits/symbol, accuracy 99.8%
 ```
-Pipe any text on stdin and pass a pass count as the first argument. Browser melody mode: write 16 notes on the piano roll, press Play (or space), and watch the predicted-next-note bars and surprise sparkline as the model learns the loop. Text mode and internals heatmaps are planned; see [PLAN.md](PLAN.md).
+Pipe any text on stdin and pass a pass count as the first argument. Browser modes: press `m` to switch. Text mode: paste text (a-z, space, one shared symbol for everything else) and watch bits/char fall. Both modes show heatmaps of the hidden state and the per-unit prediction error (one level; the hierarchy is not in WASM), and a light/dark toggle. Melody mode: write 16 notes on the piano roll, press Play (or space), and watch the predicted-next-note bars and surprise sparkline as the model learns the loop. See [PLAN.md](PLAN.md) for what is next.
 
 ## Design decisions & trade-offs
 - Dependency-free core: slower than BLAS, but tiny, auditable and trivially WASM-compatible.
@@ -68,7 +69,7 @@ Pipe any text on stdin and pass a pass count as the first argument. Browser melo
 - [x] One-level model, tests, CLI
 - [~] Two-level hierarchy (implemented; not yet better than one level)
 - [x] WASM bindings and Node parity test
-- [~] Web UI: melody mode done; text mode, internals heatmaps pending
+- [x] Web UI: melody mode, text mode, internals heatmaps, theme toggle and shortcuts done
 - [ ] Playwright e2e and performance budget
 - [ ] Release v0.1.0
 

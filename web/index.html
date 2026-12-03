@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>predcode: a sequence learner you can watch predict</title>
 <style>
-:root{color-scheme:light dark;--bg:#fafafa;--fg:#1b1b1f;--mut:#6b6b76;--card:#fff;--line:#d8d8e0;--accent:#5b4bdb;--hot:#e0457b}
-@media(prefers-color-scheme:dark){:root{--bg:#141418;--fg:#ececf1;--mut:#9a9aa8;--card:#1d1d24;--line:#33333d;--accent:#9d93ff;--hot:#ff7aa5}}
+:root{--bg:#fafafa;--fg:#1b1b1f;--mut:#6b6b76;--card:#fff;--line:#d8d8e0;--accent:#5b4bdb;--hot:#e0457b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--fg:#ececf1;--mut:#9a9aa8;--card:#1d1d24;--line:#33333d;--accent:#9d93ff;--hot:#ff7aa5}}
+:root[data-theme=dark]{--bg:#141418;--fg:#ececf1;--mut:#9a9aa8;--card:#1d1d24;--line:#33333d;--accent:#9d93ff;--hot:#ff7aa5}
+:root[data-theme=dark]{color-scheme:dark}:root[data-theme=light]{color-scheme:light}
+textarea{width:100%;min-height:5rem;font:inherit;padding:.5rem;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+#textview{font:1rem/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;margin-top:.5rem;min-height:1.6rem}
+#textview .now{background:var(--hot);color:#fff;border-radius:2px}
+canvas.heat{height:110px;border:1px solid var(--line);border-radius:4px}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
 main{max-width:46rem;margin:0 auto;padding:1rem}
@@ -42,22 +48,40 @@ canvas{width:100%;height:90px;display:block}
 <div id="err" role="alert" hidden></div>
 <div id="empty">Click squares to write a 16-step melody (one note per step), or pick a preset. Then press <b>Play</b>: the loop repeats and you can watch the surprise fall as it learns.</div>
 
+<div id="melody-ui">
 <h2>Melody</h2>
 <div class="card"><div id="roll" role="group" aria-label="Piano roll"></div></div>
+</div>
+<div id="text-ui" hidden>
+<h2>Text</h2>
+<div class="card"><label class="mut" for="text">Text to learn (loops while playing)</label>
+<textarea id="text">the cat sat on the mat. the cat sat on the mat. </textarea>
+<div id="textview" aria-live="off"></div></div>
+</div>
 <div class="row">
   <button id="play" class="primary" disabled>Play</button>
   <button id="reset">Reset model</button>
-  <label>Preset <select id="preset"><option value="">Custom</option></select></label>
-  <label>Tempo <select id="tempo"><option value="400">Slow</option><option value="250" selected>Medium</option><option value="120">Fast</option></select></label>
+  <button id="mode">Switch to text mode</button>
+  <button id="theme" aria-label="Toggle light/dark theme">Theme</button>
+  <label id="melody-opts">Preset <select id="preset"><option value="">Custom</option></select></label>
+  <label id="tempo-opts">Tempo <select id="tempo"><option value="400">Slow</option><option value="250" selected>Medium</option><option value="120">Fast</option></select></label>
 </div>
 
-<h2>Expected next note <span class="mut" id="stepinfo"></span></h2>
-<div class="card"><div id="bars"></div><p class="mut">Bars: what the model predicted before the note sounded. Pink = the note that actually came.</p></div>
+<h2>Expected next <span id="unit-h">note</span> <span class="mut" id="stepinfo"></span></h2>
+<div class="card"><div id="bars"></div><p class="mut">Bars: what the model predicted before the symbol arrived. Pink = the one that actually came.</p></div>
 
-<h2>Surprise (bits per note)</h2>
+<h2>Surprise (bits per <span class="unit">note</span>)</h2>
 <div class="card"><canvas id="spark" role="img" aria-label="Surprise per note over time"></canvas>
 <p class="mut" id="stats">Pass 0</p></div>
-<p class="mut" style="margin-top:1rem">Everything runs in your browser; no data leaves it. <a href="https://github.com/Striv11/predcode">Source</a>.</p>
+
+<h2>Inside the model</h2>
+<div class="card">
+<p class="mut">Hidden state (one row per unit, time runs left to right; purple positive, pink negative)</p>
+<canvas id="heat-state" class="heat" role="img" aria-label="Heatmap of hidden state over time"></canvas>
+<p class="mut" style="margin-top:.6rem">Prediction error ε = state − prior. Bright columns are surprises; they fade as the model learns.</p>
+<canvas id="heat-error" class="heat" role="img" aria-label="Heatmap of state prediction error over time"></canvas>
+</div>
+<p class="mut" style="margin-top:1rem">Keys: <kbd>space</kbd> play/pause, <kbd>r</kbd> reset, <kbd>m</kbd> switch mode. Everything runs in your browser; no data leaves it. <a href="https://github.com/Striv11/predcode">Source</a>.</p>
 </main>
 <script type="module" src="app.js"></script>
 </body>
