@@ -38,3 +38,37 @@ fn ffi_rejects_bad_input() {
         pc_free(std::ptr::null_mut());
     }
 }
+
+#[test]
+fn internals_export_state_and_error() {
+    use predcode::ffi::*;
+    unsafe {
+        let m = pc_new(4, 6, 1, 0.05);
+        let buf = pc_alloc_f32(6);
+        // Fresh model: all zeros.
+        assert_eq!(pc_internals(m, 0, buf), 6);
+        assert!(std::slice::from_raw_parts(buf, 6).iter().all(|&x| x == 0.0));
+        pc_observe(m, 2, 1);
+        assert_eq!(pc_internals(m, 0, buf), 6);
+        let h: Vec<f32> = std::slice::from_raw_parts(buf, 6).to_vec();
+        assert!(
+            h.iter().any(|&x| x != 0.0),
+            "state should move after an observation"
+        );
+        assert_eq!(pc_internals(m, 1, buf), 6);
+        let e: Vec<f32> = std::slice::from_raw_parts(buf, 6).to_vec();
+        assert!(
+            e.iter().any(|&x| x != 0.0),
+            "error should be non-zero on first surprise"
+        );
+        pc_reset(m);
+        pc_internals(m, 1, buf);
+        assert!(std::slice::from_raw_parts(buf, 6).iter().all(|&x| x == 0.0));
+        // Bad arguments return 0 rather than panic.
+        assert_eq!(pc_internals(m, 2, buf), 0);
+        assert_eq!(pc_internals(m, 0, std::ptr::null_mut()), 0);
+        assert_eq!(pc_internals(std::ptr::null(), 0, buf), 0);
+        pc_free_f32(buf, 6);
+        pc_free(m);
+    }
+}

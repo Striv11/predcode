@@ -62,6 +62,25 @@ pub unsafe extern "C" fn pc_predict(m: *const Model, out: *mut f32) -> u32 {
     }
 }
 
+/// Write the hidden state (`which == 0`) or the latest per-unit state error (`which == 1`)
+/// to `out` (`hidden` floats). Returns the count, or 0 on a bad handle, null `out` or `which`.
+///
+/// # Safety
+/// `m` must be null or live; `out` must be null or valid for `hidden` f32 writes.
+#[no_mangle]
+pub unsafe extern "C" fn pc_internals(m: *const Model, which: u32, out: *mut f32) -> u32 {
+    let (Some(model), false) = (m.as_ref(), out.is_null()) else {
+        return 0;
+    };
+    let src = match which {
+        0 => model.state(),
+        1 => model.state_errors(),
+        _ => return 0,
+    };
+    std::ptr::copy_nonoverlapping(src.as_ptr(), out, src.len());
+    src.len() as u32
+}
+
 /// Forget the running state but keep the learned weights.
 ///
 /// # Safety

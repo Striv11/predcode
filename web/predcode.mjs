@@ -7,8 +7,10 @@ export class Predictor {
     this.w = exports;
     this.vocab = vocab;
     this.handle = this.w.pc_new(vocab, hidden, seed, lr);
+    this.hidden = hidden;
     this.buf = this.w.pc_alloc_f32(vocab);
-    if (!this.handle || !this.buf) throw new Error("predcode: could not allocate model");
+    this.ibuf = this.w.pc_alloc_f32(hidden);
+    if (!this.handle || !this.buf || !this.ibuf) throw new Error("predcode: could not allocate model");
   }
   /** Next-symbol distribution as a fresh Float32Array (copied out of WASM memory). */
   predict() {
@@ -21,12 +23,22 @@ export class Predictor {
     if (bits < 0) throw new Error(`observe failed for symbol ${sym}`);
     return bits;
   }
+  /** Internals as fresh Float32Arrays: hidden state and per-unit state error (ε = h − ĥ). */
+  internals() {
+    const read = (which) => {
+      if (this.w.pc_internals(this.handle, which, this.ibuf) !== this.hidden) throw new Error("internals failed");
+      return Float32Array.from(new Float32Array(this.w.memory.buffer, this.ibuf, this.hidden));
+    };
+    return { state: read(0), error: read(1) };
+  }
   reset() { this.w.pc_reset(this.handle); }
   free() {
     this.w.pc_free_f32(this.buf, this.vocab);
+    this.w.pc_free_f32(this.ibuf, this.hidden);
     this.w.pc_free(this.handle);
     this.handle = 0;
     this.buf = 0;
+    this.ibuf = 0;
   }
 }
 
@@ -48,3 +60,20 @@ export const PRESETS = {
   "Twinkle": [6, 6, 3, 3, 2, 2, 3, 4, 4, 5, 5, 6, 6, 6, 6, 6],
   "Arpeggio": [6, 4, 3, 0, 3, 4, 6, 4, 6, 4, 3, 0, 3, 4, 6, 4],
 };
+
+/** Text mode alphabet: a-z, space, and one shared symbol for everything else (digits, punctuation). */
+export const TEXT_VOCAB = 28;
+export const TEXT_OTHER = 27;
+export function encodeText(str) {
+  const out = [];
+  for (const ch of str.toLowerCase().normalize("NFD")) {
+    if (ch >= "a" && ch <= "z") out.push(ch.charCodeAt(0) - 97);
+    else if (/[\u0300-\u036f]/.test(ch)) continue; // drop combining accents: "é" → "e"
+    else if (/\s/.test(ch)) { if (out[out.length - 1] !== 26) out.push(26); } // collapse whitespace
+    else out.push(TEXT_OTHER);
+  }
+  return out;
+}
+export function symbolLabel(sym) {
+  return sym === 26 ? "␣" : sym === TEXT_OTHER ? "·" : String.fromCharCode(97 + sym);
+}

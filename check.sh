@@ -9,6 +9,7 @@ if rustup target list --installed 2>/dev/null | grep -q wasm32-unknown-unknown &
   cargo build --target wasm32-unknown-unknown --release --lib
   node web/test/parity.mjs
   node web/test/melody.mjs
+  node web/test/text.mjs
 elif [ -n "${CI:-}" ]; then
   echo "wasm32 target and node are required in CI" >&2
   exit 1

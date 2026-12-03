@@ -54,6 +54,8 @@ pub struct Model {
     b: Vec<f32>, // hidden × vocab
     c: Vec<f32>, // vocab × hidden
     h: Vec<f32>,
+    /// Per-unit state prediction error ε = h − ĥ from the latest observation.
+    eps: Vec<f32>,
     prev: Option<usize>,
     // scratch
     prior: Vec<f32>,
@@ -85,6 +87,7 @@ impl Model {
             b,
             c,
             h: vec![0.0; n],
+            eps: vec![0.0; n],
             prev: None,
             prior: vec![0.0; n],
             cfg,
@@ -95,9 +98,20 @@ impl Model {
         &self.cfg
     }
 
+    /// Current hidden state (length `hidden`).
+    pub fn state(&self) -> &[f32] {
+        &self.h
+    }
+
+    /// Per-unit state prediction error from the latest observation (zeros before any).
+    pub fn state_errors(&self) -> &[f32] {
+        &self.eps
+    }
+
     /// Forget the running state (not the weights), e.g. between independent sequences.
     pub fn reset_state(&mut self) {
         self.h.iter_mut().for_each(|x| *x = 0.0);
+        self.eps.iter_mut().for_each(|x| *x = 0.0);
         self.prev = None;
     }
 
@@ -187,6 +201,7 @@ impl Model {
         }
 
         self.h = h;
+        self.eps = eps;
         self.prev = Some(sym);
         self.prior = prior;
         Step {
