@@ -40,3 +40,10 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Verified with a throwaway scripted headless-Chromium run (switch with `m`, play, toggle theme, screenshot): no errors, bits/char fell from 4.8 guess level to 1.38 by pass 5. Not verified: audio, touch targets, heatmaps at 375px. No automated browser test yet.
 - Limits: heatmaps are one level only because the hierarchy is still not exported to WASM; Day 2's "hierarchy beats one level" criterion remains unmet and untouched.
 - Next: Day 6: Playwright e2e for load/train/switch/reset, a throughput benchmark budget (>= 20k symbols/s at hidden=32), a size budget test; consider larger roll tap targets.
+
+## 2026-12-04 (Day 6)
+- `check.sh` passed at the start (wasm32 target had to be re-installed in this environment).
+- Added `web/test/perf.mjs`, run by `check.sh`: on the real WASM at hidden=32 it measures predict+observe throughput (best of 3 x 20k steps) against a 20k/s budget, and checks wasm+js+html stay under 200 KB. Measured about 37k/s (1.8x headroom) and 52 KB.
+- Not done: Playwright e2e. It is not installed and I will not add a network dependency blindly; only system Chromium is present. Day 6 stays `[~]`.
+- Day 2's hierarchy criterion is still unmet and untouched.
+- Next: browser e2e (Playwright or a driver for system Chromium) for load/train/switch/reset; larger roll tap targets; then Day 7 polish.

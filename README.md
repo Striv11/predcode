@@ -46,6 +46,7 @@ cargo build --target wasm32-unknown-unknown --release --lib
 node web/test/parity.mjs   # WASM vs native surprisal, tolerance 1e-4
 node web/test/melody.mjs   # browser wrapper: surprise falls on a looped melody
 node web/test/text.mjs     # text codec, internals export, bits/char falls on repeated text
+node web/test/perf.mjs     # budgets: >= 20k symbols/s at hidden=32, < 200 KB shipped
 ```
 
 ## Demo
@@ -70,7 +71,7 @@ Pipe any text on stdin and pass a pass count as the first argument. Browser mode
 - [~] Two-level hierarchy (implemented; not yet better than one level)
 - [x] WASM bindings and Node parity test
 - [x] Web UI: melody mode, text mode, internals heatmaps, theme toggle and shortcuts done
-- [ ] Playwright e2e and performance budget
+- [~] Performance and size budgets enforced; Playwright e2e still to do
 - [ ] Release v0.1.0
 
 ## License
