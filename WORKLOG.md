@@ -47,3 +47,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Not done: Playwright e2e. It is not installed and I will not add a network dependency blindly; only system Chromium is present. Day 6 stays `[~]`.
 - Day 2's hierarchy criterion is still unmet and untouched.
 - Next: browser e2e (Playwright or a driver for system Chromium) for load/train/switch/reset; larger roll tap targets; then Day 7 polish.
+
+## 2026-12-05 (Day 6, finished)
+- `check.sh` initially failed only because the wasm32 target was missing again; reinstalled it.
+- Added `web/test/e2e.mjs`, run by `check.sh`: serves `web/` plus the release wasm from a tiny Node server, launches system Chromium headless and drives it over the DevTools protocol with Node's built-in WebSocket (no npm packages). It checks load (play enabled, no error banner, no overflow at 375px), training (bits/note below guessing after 3 passes), reset, roll edit -> Custom preset, mode switch by button and `m`, text-mode training, space/r shortcuts, theme toggle, and no uncaught page errors. It skips locally without Chromium but fails under `CI`.
+- Deviation: the plan said Playwright; I used raw CDP to avoid a network dependency. Day 6 is now done.
+- Learned: Chromium's first start can take several seconds, so the DevTools port wait is generous; temp-dir cleanup races with Chromium exit, so cleanup waits for exit and is best effort.
+- Not verified: audio, touch-target size of roll cells. Day 2's hierarchy criterion is still unmet and untouched.
+- Next: Day 7 polish: screenshots in README, shareable URL state, larger roll tap targets, roadmap, v0.1.0 tag; decide on the Day 2 criterion.

@@ -47,6 +47,7 @@ node web/test/parity.mjs   # WASM vs native surprisal, tolerance 1e-4
 node web/test/melody.mjs   # browser wrapper: surprise falls on a looped melody
 node web/test/text.mjs     # text codec, internals export, bits/char falls on repeated text
 node web/test/perf.mjs     # budgets: >= 20k symbols/s at hidden=32, < 200 KB shipped
+node web/test/e2e.mjs      # headless Chromium (CDP, no npm deps): load, train, reset, mode switch
 ```
 
 ## Demo
