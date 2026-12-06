@@ -1,4 +1,4 @@
-import { loadWasm, Predictor, step, NOTES, FREQS, PRESETS, encodeText, symbolLabel, TEXT_VOCAB } from "./predcode.mjs";
+import { loadWasm, Predictor, step, NOTES, FREQS, PRESETS, encodeText, symbolLabel, TEXT_VOCAB, encodeShare, decodeShare } from "./predcode.mjs";
 
 const $ = (id) => document.getElementById(id);
 const STEPS = 16;
@@ -175,6 +175,16 @@ function setMode(m) {
   $("unit-h").textContent = document.querySelector(".unit").textContent = m === "melody" ? "note" : "character";
   buildBars(); readText(); if (wasm) resetModel();
 }
+function syncShare() {
+  const h = "#" + encodeShare({ mode, melody, text: $("text").value });
+  try { window.history.replaceState(null, "", h); } catch { /* sandboxed frames may forbid it */ }
+}
+async function copyLink() {
+  syncShare();
+  try { await navigator.clipboard.writeText(location.href); $("share").textContent = "Link copied"; }
+  catch { $("share").textContent = "Copy the address bar"; }
+  setTimeout(() => ($("share").textContent = "Share"), 2000);
+}
 function setTheme(t) {
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   refreshColors(); drawSpark();
@@ -193,6 +203,7 @@ $("play").addEventListener("click", () => setPlaying(timer === null));
 $("reset").addEventListener("click", resetModel);
 $("mode").addEventListener("click", () => setMode(mode === "melody" ? "text" : "melody"));
 $("theme").addEventListener("click", toggleTheme);
+$("share").addEventListener("click", copyLink);
 $("text").addEventListener("input", () => { readText(); if (mode === "text") { setPlaying(false); pos = 0; drawText(); } });
 $("tempo").addEventListener("change", () => timer !== null && setPlaying(true));
 addEventListener("keydown", (e) => {
@@ -205,7 +216,11 @@ addEventListener("keydown", (e) => {
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTheme(document.documentElement.dataset.theme));
 
+const shared = decodeShare(location.hash);
+if (shared?.mode === "melody") { melody = shared.melody; $("preset").value = ""; }
+if (shared?.mode === "text") $("text").value = shared.text;
 drawRoll(); buildBars(); refreshColors();
+if (shared) setMode(shared.mode);
 try {
   const res = await fetch("predcode.wasm");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);

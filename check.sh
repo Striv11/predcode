@@ -10,6 +10,7 @@ if rustup target list --installed 2>/dev/null | grep -q wasm32-unknown-unknown &
   node web/test/parity.mjs
   node web/test/melody.mjs
   node web/test/text.mjs
+  node web/test/share.mjs
   node web/test/perf.mjs
   node web/test/e2e.mjs
 elif [ -n "${CI:-}" ]; then

@@ -115,8 +115,22 @@ try {
   await ev(`document.getElementById("theme").click()`);
   assert.ok(["light", "dark"].includes(await ev(`document.documentElement.dataset.theme`)));
 
+  // 7. shareable URL state: Share writes the hash; opening a hash restores melody and text
+  await ev(`document.getElementById("share").click()`);
+  assert.match(await ev(`location.hash`), /^#m=(text|melody)&/, "share writes the hash");
+  await send("Page.navigate", { url: "about:blank" });
+  await send("Page.navigate", { url: url + "#m=melody&n=0123456701234567" });
+  await until(`!document.getElementById("play").disabled`, "reload with melody hash");
+  assert.equal(await ev(`document.querySelector('#roll button[aria-label="B4, step 2"]').getAttribute("aria-pressed")`), "true");
+  assert.equal(await ev(`document.getElementById("melody-ui").hidden`), false);
+  await send("Page.navigate", { url: "about:blank" });
+  await send("Page.navigate", { url: url + "#m=text&t=hello%20world" });
+  await until(`!document.getElementById("play").disabled`, "reload with text hash");
+  assert.equal(await ev(`document.getElementById("text").value`), "hello world");
+  assert.equal(await ev(`document.getElementById("text-ui").hidden`), false);
+
   assert.deepEqual(pageErrors, [], "no uncaught page errors");
-  console.log(`e2e ok: load, train (${stats.trim()}), reset, roll edit, mode switch, text train, theme`);
+  console.log(`e2e ok: load, train (${stats.trim()}), reset, roll edit, mode switch, text train, theme, share link`);
   clearTimeout(timeout); await cleanup(0);
 } catch (e) {
   console.error("e2e FAILED:", e.message); clearTimeout(timeout); await cleanup(1);

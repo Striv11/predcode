@@ -77,3 +77,28 @@ export function encodeText(str) {
 export function symbolLabel(sym) {
   return sym === 26 ? "␣" : sym === TEXT_OTHER ? "·" : String.fromCharCode(97 + sym);
 }
+
+// Shareable URL state: "#m=melody&n=<16 digits>" or "#m=text&t=<text>".
+const MAX_SHARED_TEXT = 500;
+export function encodeShare({ mode, melody, text }) {
+  const p = new URLSearchParams();
+  p.set("m", mode);
+  if (mode === "text") p.set("t", text.slice(0, MAX_SHARED_TEXT));
+  else p.set("n", melody.join(""));
+  return p.toString();
+}
+// Returns null for anything malformed; never throws.
+export function decodeShare(hash, steps = 16) {
+  const p = new URLSearchParams(String(hash).replace(/^#/, ""));
+  const mode = p.get("m");
+  if (mode === "text") {
+    const t = p.get("t");
+    return t === null ? null : { mode, text: t.slice(0, MAX_SHARED_TEXT) };
+  }
+  if (mode === "melody") {
+    const n = p.get("n") ?? "";
+    if (n.length !== steps || ![...n].every((c) => c >= "0" && c < String(NOTES.length))) return null;
+    return { mode, melody: [...n].map(Number) };
+  }
+  return null;
+}

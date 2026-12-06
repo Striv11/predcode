@@ -59,7 +59,7 @@ pass  1: 0.892 bits/symbol, accuracy 72.3%
 ...
 pass  8: 0.018 bits/symbol, accuracy 99.8%
 ```
-Pipe any text on stdin and pass a pass count as the first argument. Browser modes: press `m` to switch. Text mode: paste text (a-z, space, one shared symbol for everything else) and watch bits/char fall. Both modes show heatmaps of the hidden state and the per-unit prediction error (one level; the hierarchy is not in WASM), and a light/dark toggle. Melody mode: write 16 notes on the piano roll, press Play (or space), and watch the predicted-next-note bars and surprise sparkline as the model learns the loop. See [PLAN.md](PLAN.md) for what is next.
+Pipe any text on stdin and pass a pass count as the first argument. Browser modes: press `m` to switch. Text mode: paste text (a-z, space, one shared symbol for everything else) and watch bits/char fall. Both modes show heatmaps of the hidden state and the per-unit prediction error (one level; the hierarchy is not in WASM), a light/dark toggle, and a Share button that copies a link restoring your melody or text (state lives in the URL hash). Melody mode: write 16 notes on the piano roll, press Play (or space), and watch the predicted-next-note bars and surprise sparkline as the model learns the loop. See [PLAN.md](PLAN.md) for what is next.
 
 ## Design decisions & trade-offs
 - Dependency-free core: slower than BLAS, but tiny, auditable and trivially WASM-compatible.

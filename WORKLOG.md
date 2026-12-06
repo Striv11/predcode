@@ -55,3 +55,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: Chromium's first start can take several seconds, so the DevTools port wait is generous; temp-dir cleanup races with Chromium exit, so cleanup waits for exit and is best effort.
 - Not verified: audio, touch-target size of roll cells. Day 2's hierarchy criterion is still unmet and untouched.
 - Next: Day 7 polish: screenshots in README, shareable URL state, larger roll tap targets, roadmap, v0.1.0 tag; decide on the Day 2 criterion.
+
+## 2026-12-06 (Day 7, part 1)
+- `check.sh` initially failed only because the wasm32 target was missing again; reinstalled it.
+- Shareable URL state: `encodeShare`/`decodeShare` in `web/predcode.mjs` (`#m=melody&n=<16 digits>` or `#m=text&t=<text, max 500 chars>`; malformed hashes decode to null, never throw). A Share button updates the hash and copies the link; opening a hash restores mode, melody or text. `web/test/share.mjs` covers round trips and bad input; the e2e now reloads with melody and text hashes.
+- Roll cells now have a 1.75rem minimum width (the roll scrolls horizontally inside its card at 375px) so taps are larger. Not verified by screenshot or on a real touch device.
+- Learned: CDP `Page.navigate` to the same URL with a different hash is a same-document navigation and does not reload; the e2e goes via about:blank.
+- Not done: README screenshots, live Pages link check (no network), roadmap, v0.1.0 tag (I should not tag until the Day 2 criterion is decided). Day 2's hierarchy criterion is still unmet and untouched.
+- Next: README screenshots/landing section, roadmap, decide Day 2, then tag.
